@@ -8,7 +8,9 @@
 
 ######################################
 # compact_treaty_item - modified
-# It's override vanilla country_panel_treaties_types - compact_treaty_item type
+# Overrides the following vanilla types from country_panel_treaties_types:
+# - compact_treaty_item
+# - compact_war_reparation_treaty_item
 ######################################
 
 types uboy_ui_easy_withdraw_treaty_country_panel_treaties_types
@@ -404,13 +406,247 @@ types uboy_ui_easy_withdraw_treaty_country_panel_treaties_types
 			}
 		}
 	}
+
+
+    type compact_war_reparation_treaty_item = flowcontainer {
+		direction = vertical
+
+		block "full_background" {
+			using = entry_bg_fancy
+		}
+
+		# TREATY NAME & DURATION
+		widget = {
+			block "treaty_item_size" {
+				size = { @panel_width_minus_10 35 }
+			}
+
+			background = {
+				using = default_header_bg_faded
+				alpha = 0.5
+			}
+
+			### NAME & GOTO BUTTON
+			flowcontainer = {
+				position = { 10 0 }
+				parentanchor = vcenter
+				spacing = 5
+
+				icon = {
+					parentanchor = vcenter
+					size = { 30 27 }
+					texture = "gfx/interface/outliner/war_button_icon.dds"
+				}
+
+				textbox = {
+					parentanchor = vcenter
+					autoresize = yes
+					align = nobaseline
+					using = elide_fontsize_min
+					text = "[Treaty.GetName]"
+
+					block "treaty_name_max_width" {
+						max_width = 300
+					}
+				}
+
+				block "treaty_go_to_button" {
+					button_icon_goto = {
+						parentanchor = vcenter
+						size = { 26 26 }
+						using = tooltip_ne
+						tooltip = "GO_TO_TREATY"
+						onclick = "[InformationPanelBar.OpenTreatyPanel( Treaty.Self )]"
+					}
+
+                    ### Uboy.UI-EASY_WITHDRAW_TREATY
+                    button_icon_cancel = {
+						parentanchor = vcenter
+                        margin_left = 5
+						size = { 26 26 }
+						tooltip = "TREATY_WITHDRAW_TOOLTIP"
+						enabled = "[IsValid(Treaty.WithdrawFromTreaty)]"
+						onclick = "[PopupManager.AskConfirmationWithSound(Treaty.WithdrawFromTreaty, 'event:/SFX/UI/DiplomaticTreaties/diplomatic_treaties_revoke_neutral_button')]"
+					}
+                    ### Uboy.UI-EASY_WITHDRAW_TREATY END
+				}
+			}
+
+			flowcontainer = {
+				parentanchor = vcenter|right
+				position = { -5 0 }
+				spacing = 5
+
+				block "binding_period" {
+					### BINDING PERIOD
+					textbox = {
+						visible = "[NotZero(Treaty.GetBindingDaysLeft)]"
+						parentanchor = vcenter
+						align = nobaseline
+						autoresize = yes
+                        ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED
+						#max_width = 122
+                        max_width = 80
+                        ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED END
+						using = elide_fontsize_min
+						text = "[Treaty.GetBindingPeriodRemainingFormatted]"
+					}
+
+					### BINDING PERIOD HAS ENDED
+					textbox = {
+						visible = "[And(IsZero(Treaty.GetBindingDaysLeft), NotZero(Treaty.GetBindingDays))]"
+						parentanchor = vcenter
+						align = nobaseline
+						autoresize = yes
+                        ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED
+						#max_width = 122
+                        max_width = 80
+                        ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED END
+						using = elide_fontsize_min
+						text = "TREATY_BINDING_PERIOD_HAS_ENDED_SHORT"
+					}
+
+					### NO BINDING PERIOD SET TO BEGIN WITH
+					textbox = {
+						visible = "[And(IsZero(Treaty.GetBindingDaysLeft), IsZero(Treaty.GetBindingDays))]"
+						parentanchor = vcenter
+						align = nobaseline
+						autoresize = yes
+                        ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED
+						#max_width = 122
+                        max_width = 80
+                        ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED END
+						using = elide_fontsize_min
+						text = "TREATY_NO_BINDING_PERIOD"
+					}
+				}
+
+				block "treaty_pin_button" {
+					# pin button
+					widget = {
+						size = { 26 26 }
+						parentanchor = vcenter
+
+						button_icon_toggle_pin = {
+							name = "treaty_pin_button"
+							parentanchor = center
+
+							blockoverride "view_1" {
+								visible = "[Not(Treaty.IsPinnedInOutliner)]"
+							}
+
+							blockoverride "view_2" {
+								visible = "[Treaty.IsPinnedInOutliner]"
+							}
+
+							blockoverride "on_click" {
+								onclick = "[Treaty.TogglePinInOutliner]"
+							}
+						}
+					}
+				}
+			}
+		}
+
+		### BOTTOM SECTION
+		container = {
+			block "treaty_item_minimumsize" {
+				minimumsize = { @panel_width_minus_10 50 }
+			}
+
+			### BACKGROUND
+			background = {
+				using = fade_top_entry_header_colored
+				color = "[Treaty.GetEnforcerCountry.GetMapColor]"
+			}
+
+			### MIDDLE COUNTRY FLAGS
+			flowcontainer = {
+				parentanchor = vcenter
+				margin = { 0 10 }
+				margin_left = 20
+				spacing = 10
+
+				### ENFORCER COUNTRY FLAG
+				small_flag = {
+					parentanchor = vcenter
+					datacontext = "[Treaty.GetEnforcerCountry]"
+				}
+
+				### ARROW
+				icon = {
+					parentanchor = vcenter
+					size = { 30 30 }
+					texture = "gfx/interface/icons/generic_icons/win_war_against.dds"
+				}
+
+				### ENFORCED COUNTRY FLAG
+				tiny_flag = {
+					parentanchor = vcenter
+					allow_outside = yes
+					datacontext = "[Treaty.GetEnforcedOnCountry]"
+
+					blockoverride "additional_flag_properties" {
+						button = {
+							parentanchor = vcenter|right
+							position = { 15 0 }
+							size = { 25 25 }
+							alwaystransparent = yes
+							texture = "gfx/interface/icons/generic_icons/capitulate.dds"
+						}
+					}
+				}
+			}
+
+			### RIGHT SIDE ARTICLES
+			flowcontainer = {
+				parentanchor = right
+				margin = { 0 10 }
+				margin_right = 10
+				datacontext = "[Treaty.GetEnforcedOnCountry]"
+
+				dynamicgridbox = {
+					visible = "[Country.IsLocalPlayer]"
+					layoutanchor = topright
+					flipdirection = yes
+					datamodel = "[Treaty.GetOffers]"
+
+					block "treaty_item_articles_datamodel_wrap" {
+						datamodel_wrap = 3
+					}
+
+					item = {
+						article_icon_all_items = {}
+					}
+				}
+
+				dynamicgridbox = {
+					visible = "[Not(Country.IsLocalPlayer)]"
+					layoutanchor = topright
+					flipdirection = yes
+					datamodel = "[Treaty.GetDemands]"
+
+					block "treaty_item_articles_datamodel_wrap" {
+						datamodel_wrap = 3
+					}
+
+					item = {
+						article_icon_all_items = {}
+					}
+				}
+			}
+		}
+	}
+
 }
 
 
 
 ######################################
 # pinnable_outliner_items - modified
-# It's override vanilla pinnable_outliner_items - outliner_compact_treaty_item type
+# Overrides the following vanilla types from uboy_ui_easy_withdraw_treaty_pinnable_outliner_items:
+# - outliner_compact_treaty_item type
+# - outliner_compact_enforced_treaty_item type
 ######################################
 
 types uboy_ui_easy_withdraw_treaty_pinnable_outliner_items {
@@ -534,6 +770,128 @@ types uboy_ui_easy_withdraw_treaty_pinnable_outliner_items {
             #        enabled = "[Not(Treaty.IsEnforced)]"
             #    }
             #}
+            #### Uboy.UI-EASY_WITHDRAW_TREATY END
+		}
+	}
+
+
+
+	type outliner_compact_enforced_treaty_item = flowcontainer {
+		direction = vertical
+
+		tooltipwidget = {
+			FancyTooltip_Treaty = {}
+		}
+
+		# TREATY NAME & DURATION
+		widget = {
+			block "size" {
+				size = { @entry_width 30 }
+			}
+
+			background = {
+				using = fade_center_colored_black
+			}
+
+			### NAME
+			flowcontainer = {
+				position = { 5 0 }
+				parentanchor = vcenter
+				spacing = 2
+
+				### BACKGROUND
+				background = {
+					using = fade_right_colored
+					color = "[Treaty.GetFirstCountry.GetMapColor]"
+				}
+
+				### LEFT COUNTRY FLAGS
+				flowcontainer = {
+					parentanchor = vcenter
+					margin = { 0 2 }
+					spacing = 8
+
+					### ENFORCER COUNTRY FLAG
+					tiny_flag_no_interact = {
+						parentanchor = vcenter
+						datacontext = "[Treaty.GetFirstCountry]"
+
+						blockoverride "tooltip" {}
+					}
+
+					### ARROW
+					icon = {
+						parentanchor = vcenter
+						size = { 20 20 }
+						texture = "gfx/interface/icons/generic_icons/win_war_against.dds"
+					}
+
+					### ENFORCED COUNTRY FLAG
+					tiny_flag_no_interact = {
+						parentanchor = vcenter
+						datacontext = "[Treaty.GetSecondCountry]"
+
+						blockoverride "tooltip" {}
+
+						icon = {
+							position = { 10 0 }
+							parentanchor = vcenter|right
+							size = { 22 22 }
+							texture = "gfx/interface/icons/generic_icons/capitulate.dds"
+						}
+					}
+				}
+
+				textbox = {
+					visible = "[NotZero(Treaty.GetBindingDaysLeft)]"
+					parentanchor = vcenter
+					autoresize = yes
+					align = nobaseline
+					using = elide_fontsize_min
+                    ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED
+                    #max_width = 200
+					max_width = 175
+					margin_left = 2
+                    ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED END
+					text = "[Treaty.GetNameNoFormatting]"
+				}
+
+				textbox = {
+					visible = "[IsZero(Treaty.GetBindingDaysLeft)]"
+					parentanchor = vcenter
+					autoresize = yes
+					align = nobaseline
+					using = elide_fontsize_min
+                    ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED
+                    #max_width = 230
+                    max_width = 205
+					margin_left = 2
+                    ### Uboy.UI-EASY_WITHDRAW_TREATY MODIFIED END
+					text = "[Treaty.GetNameNoFormatting]"
+				}
+			}
+
+			textbox = {
+				visible = "[NotZero(Treaty.GetBindingDaysLeft)]"
+				position = { -20 0 }
+				align = nobaseline
+				parentanchor = right|vcenter
+				autoresize = yes
+				using = elide_fontsize_min
+				max_width = 25
+				text = "[LabelingHelper.GetRemainingDuration(Treaty.GetBindingPeriodEndGameDate.Self, '_SHORT')]"
+			}
+
+            #### Uboy.UI-EASY_WITHDRAW_TREATY
+            button_icon_cancel = {
+                visible = "[IsZero(Treaty.GetBindingDaysLeft)]"
+                parentanchor = right|vcenter
+                position = { -25 0 }
+                size = { 20 20 }
+                tooltip = "TREATY_WITHDRAW_TOOLTIP"
+                enabled = "[IsValid(Treaty.WithdrawFromTreaty)]"
+                onclick = "[PopupManager.AskConfirmationWithSound(Treaty.WithdrawFromTreaty, 'event:/SFX/UI/DiplomaticTreaties/diplomatic_treaties_revoke_neutral_button')]"
+            }
             #### Uboy.UI-EASY_WITHDRAW_TREATY END
 		}
 	}
