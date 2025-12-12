@@ -1,8 +1,8 @@
 {
   "name" : "Uboy.UI-Easy withdraw treaty",
   "id" : "uboy.ui.easywithdrawtreaty",
-  "version" : "1.0.6",
-  "supported_game_version" : "1.11.*",
+  "version" : "1.0.7",
+  "supported_game_version" : "1.12.*",
   "picture": "thumbnail.png",
   "short_description" : "Improves some UI elements for easier treaty withdrawal.",
   "tags" : ["Utilities","UI"],

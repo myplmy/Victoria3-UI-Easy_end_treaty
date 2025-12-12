@@ -8,7 +8,7 @@
 
 ######################################
 # compact_treaty_item - modified
-# Overrides the following vanilla types from country_panel_treaties_types:
+# Overrides the following vanilla types from country_panel_treaties_types (country_panel.gui):
 # - compact_treaty_item
 # - compact_war_reparation_treaty_item
 ######################################
@@ -644,7 +644,7 @@ types uboy_ui_easy_withdraw_treaty_country_panel_treaties_types
 
 ######################################
 # pinnable_outliner_items - modified
-# Overrides the following vanilla types from uboy_ui_easy_withdraw_treaty_pinnable_outliner_items:
+# Overrides the following vanilla types from pinnable_outliner_items (outliner.gui):
 # - outliner_compact_treaty_item type
 # - outliner_compact_enforced_treaty_item type
 ######################################
